@@ -166,93 +166,338 @@ body.hw-nexus .hw .crit-qa-list li strong { color: var(--nx-text); }
   .crit-qa-item:hover { transform: none; }
 }
 
-/* Awards subpage: what iGEM 2026 recorded for the team */
+/* Awards page ------------------------------------------------------------
+   A poster rather than a document: the booth photo fills the first screen,
+   a tilted band runs the three awards across it, the awards themselves are
+   set as display type one above another, and the other two photos close
+   the page side by side. The criteria live on their own page; this
+   one only says what was won. */
 
-.awd-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 1.5rem;
-  margin: 1.4rem 0 3rem;
-}
-@media (min-width: 768px) {
-  .awd-grid-solo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.awd-page {
+  --awd-ground: #0e242e;
+  --awd-gold: #f2c94c;
+  --awd-lime: #b8f57e;
+  /* iGEM's own colour for the Infectious Diseases village. */
+  --awd-village-infectious: #F1AA36;
+  --awd-gutter: clamp(1.25rem, 6vw, 6rem);
 }
 
-.awd-card {
-  --tier: #f2c94c;
+/* ---- hero ---- */
+/* Full-bleed, reaching up under the floating navbar the same 104px .bg-hero
+   does. The photo is covered rather than contained, which is safe for this
+   one because every face sits in a band across its middle (roughly 38-62% of
+   the height, 12-92% of the width): the height is capped at 92vw so a narrow
+   screen never crops the sides past the people at either end, and the focus
+   point sits low enough that a wide screen trims ceiling, not heads. */
+.awd-hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 1.9rem 1.5rem 1.4rem;
-  border: 1px solid var(--nx-line);
-  border-top: 3px solid var(--tier);
-  border-radius: 16px;
-  background:
-    radial-gradient(85% 120% at 50% 0%, color-mix(in srgb, var(--tier) 12%, transparent), transparent 62%),
-    var(--nx-panel);
-  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-}
-.awd-card[data-awd="track"] { --tier: #a0e860; }
-.awd-card[data-awd="nomination"] { --tier: #5fb3e0; }
-.awd-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.9);
+  height: min(100svh, 92vw);
+  min-height: 360px;
+  margin-top: -104px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--awd-ground);
 }
 
-.awd-kind {
+.awd-hero-img {
   position: absolute;
-  top: -0.72rem;
-  left: 1.4rem;
-  padding: 0.2rem 0.75rem;
-  border-radius: 999px;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  transform: scale(1.03);
+  animation: awd-settle 12s var(--ease-out) forwards;
+}
+
+@keyframes awd-settle { to { transform: scale(1); } }
+
+/* The bottom fades into the page ground, so the band below picks up from it,
+   with a light wash on the left under the title. */
+.awd-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(14, 36, 46, 0) 62%, var(--awd-ground) 100%),
+    linear-gradient(90deg, rgba(14, 36, 46, 0.55) 0%, rgba(14, 36, 46, 0) 45%);
+}
+
+.awd-hero-copy {
+  position: absolute;
+  left: var(--awd-gutter);
+  right: var(--awd-gutter);
+  bottom: 8%;
+}
+
+.awd-kicker {
+  margin: 0 0 0.7rem;
   font-family: "Changa", sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  font-size: var(--fs-kicker);
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--nx-ground);
-  background: var(--tier);
+  color: var(--awd-lime);
 }
 
-.awd-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  margin-bottom: 0.9rem;
-  border-radius: 50%;
-  color: var(--tier);
-  background: color-mix(in srgb, var(--tier) 14%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier) 34%, transparent);
-}
-
-body.hw-nexus .hw .awd-name {
-  margin: 0 0 0.6rem;
+.awd-page .awd-hero-title {
+  margin: 0;
   font-family: "Changa", sans-serif;
   font-weight: 800;
-  font-size: 1.35rem;
-  line-height: 1.25;
-  color: var(--tier);
+  font-size: clamp(4.2rem, 16vw, 13.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: #fff;
+  text-shadow: 0 8px 50px rgba(0, 0, 0, 0.45);
 }
 
-body.hw-nexus .hw .awd-note {
+/* ---- out of the container ----
+   page_content sits in Bootstrap's .container; everything here runs the
+   full window width instead. clip, not hidden, so the tilted band cannot
+   push a horizontal scrollbar onto the page. */
+.awd {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow-x: clip;
+}
+
+/* ---- the band ---- */
+.awd-band {
+  position: relative;
+  z-index: 2;
+  width: 112%;
+  margin: -2.6rem 0 0 -6%;
+  padding: 0.85rem 0;
+  transform: rotate(-3deg);
+  background: var(--awd-lime);
+  color: var(--awd-ground);
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.85);
+}
+
+/* Four identical runs, so sliding the track by exactly half loops cleanly.
+   Spacing is a margin on every item rather than a flex gap, which keeps the
+   two halves the same width to the pixel. */
+.awd-band-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  font-family: "Changa", sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.1rem, 2.4vw, 1.9rem);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  animation: awd-marquee 40s linear infinite;
+}
+
+.awd-band-track > span { margin-right: 1.6rem; }
+.awd-band-star { color: #0d8a70; }
+
+@keyframes awd-marquee { to { transform: translateX(-50%); } }
+
+/* ---- the three awards ---- */
+.awd-list {
+  list-style: none;
+  max-width: 1500px;
+  margin: clamp(5rem, 12vw, 9rem) auto 0;
+  padding: 0 var(--awd-gutter);
+}
+
+.awd-item {
+  --tone: var(--awd-lime);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.6rem);
+  padding: clamp(1.8rem, 4.2vw, 3.2rem) 0;
+  border-top: 1px solid rgba(176, 224, 190, 0.18);
+}
+
+.awd-item:last-child { border-bottom: 1px solid rgba(176, 224, 190, 0.18); }
+
+.awd-item[data-awd="gold"]       { --tone: var(--awd-gold); }
+.awd-item[data-awd="infectious"] { --tone: var(--awd-village-infectious); }
+.awd-item[data-awd="hardware"]   { --tone: var(--awd-lime); }
+
+/* The rule above each award fills with its colour on hover. */
+.awd-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 0;
+  height: 2px;
+  background: var(--tone);
+  transition: width 0.7s var(--ease-out);
+}
+
+.awd-item:hover::before { width: 100%; }
+
+
+.awd-logo {
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 6vw, 5.5rem);
+  aspect-ratio: 1;
+}
+
+/* The official iGEM artwork: the gold medal as an image, the other two as
+   inline SVG. The infectious-diseases mark is a single path drawn in
+   currentColor, so it takes the award's own tone. */
+.awd-logo img,
+.awd-logo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.awd-item[data-awd="infectious"] .awd-logo { color: var(--tone); }
+.awd-item[data-awd="infectious"] .awd-logo-svg { width: 86%; height: 86%; }
+
+.awd-status {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-family: "Changa", sans-serif;
+  font-weight: 600;
+  font-size: var(--fs-kicker);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+.awd-page .awd-name {
   margin: 0;
-  max-width: 46ch;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--nx-text);
+  font-family: "Changa", sans-serif;
+  font-weight: 800;
+  /* Sized so the longest name, "Best Infectious Diseases Project" (about
+     14em in this face), stays on one line in the width its row has. */
+  font-size: clamp(1.6rem, 4.2vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #fff;
+  transition: transform 0.5s var(--ease-out);
 }
 
-.awd-card .crit-where {
-  margin-top: auto;
-  padding-top: 1.15rem;
+@media (min-width: 768px) {
+  .awd-page .awd-name { white-space: nowrap; }
 }
 
-@media (max-width: 575.98px) {
-  .awd-card { padding: 1.8rem 1.1rem 1.2rem; }
+/* Set in its village's own colour, like the gold medal is in gold. */
+.awd-page .awd-item[data-awd="infectious"] .awd-name { color: var(--tone); }
+
+.awd-item:hover .awd-name { transform: translateX(0.5rem); }
+
+/* Gold is set in gold, with a slow light running across it. */
+.awd-page .awd-item[data-awd="gold"] .awd-name {
+  background: linear-gradient(100deg, #fff3c4 0%, #f2c94c 32%, #e2b33f 58%, #fff3c4 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: awd-shine 7s ease-in-out infinite;
 }
+
+@keyframes awd-shine { 50% { background-position: 100% 0; } }
+
+
+/* ---- the collage ---- */
+.awd-collage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  max-width: 1400px;
+  margin: clamp(6rem, 13vw, 11rem) auto clamp(4rem, 8vw, 7rem);
+  padding: 0 var(--awd-gutter);
+}
+
+.awd-collage-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  font-family: "Changa", sans-serif;
+  font-weight: 800;
+  font-size: clamp(5rem, 20vw, 18rem);
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(184, 245, 126, 0.22);
+  pointer-events: none;
+}
+
+/* Side by side, never overlapping; the second steps down a little so the
+   pair does not sit as one flat row. */
+.awd-shot {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 34px 64px -30px rgba(0, 0, 0, 0.9);
+}
+
+.awd-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.9s var(--ease-out);
+}
+
+.awd-shot:hover img { transform: scale(1.04); }
+
+/* A small caption that slides up when the pointer is over the photo. On a
+   touch screen there is no hover to reveal it, so it simply shows. */
+.awd-shot figcaption {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(14, 36, 46, 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-family: "Changa", sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+}
+
+.awd-shot:hover figcaption {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .awd-shot figcaption { opacity: 1; transform: none; }
+}
+
+.awd-shot-b { margin-top: clamp(2rem, 6vw, 5rem); }
+
+/* ---- narrow ---- */
+@media (max-width: 767.98px) {
+  .awd-collage { grid-template-columns: minmax(0, 1fr); }
+  .awd-shot-b { margin-top: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .awd-card { transition: none; }
-  .awd-card:hover { transform: none; }
+  .awd-hero-img { animation: none; transform: none; }
+  .awd-band-track { animation: none; }
+  .awd-page .awd-item[data-awd="gold"] .awd-name { animation: none; }
+  .awd-item::before,
+  .awd-page .awd-name,
+  .awd-shot img,
+  .awd-shot figcaption { transition: none; }
+  .awd-item:hover .awd-name,
+  .awd-shot:hover img { transform: none; }
 }
