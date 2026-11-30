@@ -3,7 +3,7 @@
 
   var host = document.querySelector("body > .container");
   if (!host || document.getElementById("rxHeroStage") || document.querySelector(".edu-sidebar")) return;
-  if (document.querySelector(".sgd, .story, .collab-wall, .eng-dbtl")) return;
+  if (document.querySelector(".sgd, .story, .collab-wall, .eng-dbtl, .awd")) return;
 
   var MIN = 2;
   var OFFSET = 130;
