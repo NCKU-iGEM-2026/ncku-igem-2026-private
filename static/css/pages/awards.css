@@ -185,10 +185,11 @@ body.hw-nexus .hw .crit-qa-list li strong { color: var(--nx-text); }
 /* ---- hero ---- */
 /* Full-bleed, reaching up under the floating navbar the same 104px .bg-hero
    does. The photo is covered rather than contained, which is safe for this
-   one because every face sits in a band across its middle (roughly 38-62% of
-   the height, 12-92% of the width): the height is capped at 92vw so a narrow
-   screen never crops the sides past the people at either end, and the focus
-   point sits low enough that a wide screen trims ceiling, not heads. */
+   one because every face sits in one band (roughly 47-79% of the height,
+   13-85% of the width): the height is capped at 92vw so a narrow screen
+   never crops the sides past the people at either end, and the focus point
+   sits low (85%) so a wide screen trims ceiling rather than the banner --
+   which keeps the faces above the title, and the title on the banner. */
 .awd-hero {
   position: relative;
   height: min(100svh, 92vw);
@@ -206,12 +207,14 @@ body.hw-nexus .hw .crit-qa-list li strong { color: var(--nx-text); }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 62%;
-  transform: scale(1.03);
-  animation: awd-settle 12s var(--ease-out) forwards;
+  object-position: 50% 85%;
+  /* The source is a soft night-time phone shot at 1477px, already stretched
+     about 2x on a retina screen; no filter can add detail back. A touch of
+     contrast and saturation makes it read crisper. The slow zoom-in it used
+     to have is gone on purpose: scaling it past 1 only stretched it further
+     and re-rasterised it every frame for twelve seconds. */
+  filter: contrast(1.07) saturate(1.1);
 }
-
-@keyframes awd-settle { to { transform: scale(1); } }
 
 /* The bottom fades into the page ground, so the band below picks up from it,
    with a light wash on the left under the title. */
@@ -405,7 +408,6 @@ body.hw-nexus .hw .crit-qa-list li strong { color: var(--nx-text); }
 
 /* ---- the collage ---- */
 .awd-collage {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -415,28 +417,24 @@ body.hw-nexus .hw .crit-qa-list li strong { color: var(--nx-text); }
   padding: 0 var(--awd-gutter);
 }
 
-.awd-collage-word {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 0;
-  transform: translate(-50%, -50%) rotate(-6deg);
-  font-family: "Changa", sans-serif;
-  font-weight: 800;
-  font-size: clamp(5rem, 20vw, 18rem);
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(184, 245, 126, 0.22);
-  pointer-events: none;
+
+/* Laid like brickwork: two independent columns, the right one starting
+   lower, so no two photos sit level and they read left, right, left down the
+   page. Separate columns rather than one grid because the photos are not all
+   the same shape (one is portrait), and each column stacks at its own even
+   gap however tall its photos are. Which photo goes in which column is
+   chosen so the two end at about the same height. */
+.awd-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
 }
 
-/* Side by side, never overlapping; the second steps down a little so the
-   pair does not sit as one flat row. */
+/* A percentage padding resolves against the column's own width, so the
+   stagger keeps its proportion at every screen size. */
+.awd-col + .awd-col { padding-top: 10%; }
+
 .awd-shot {
-  position: relative;
-  z-index: 1;
   margin: 0;
   border-radius: 18px;
   overflow: hidden;
@@ -452,52 +450,20 @@ body.hw-nexus .hw .crit-qa-list li strong { color: var(--nx-text); }
 
 .awd-shot:hover img { transform: scale(1.04); }
 
-/* A small caption that slides up when the pointer is over the photo. On a
-   touch screen there is no hover to reveal it, so it simply shows. */
-.awd-shot figcaption {
-  position: absolute;
-  left: 1rem;
-  bottom: 1rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(14, 36, 46, 0.78);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  font-family: "Changa", sans-serif;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: #fff;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
-}
 
-.awd-shot:hover figcaption {
-  opacity: 1;
-  transform: none;
-}
-
-@media (hover: none) {
-  .awd-shot figcaption { opacity: 1; transform: none; }
-}
-
-.awd-shot-b { margin-top: clamp(2rem, 6vw, 5rem); }
 
 /* ---- narrow ---- */
 @media (max-width: 767.98px) {
   .awd-collage { grid-template-columns: minmax(0, 1fr); }
-  .awd-shot-b { margin-top: 0; }
+  .awd-col + .awd-col { padding-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .awd-hero-img { animation: none; transform: none; }
   .awd-band-track { animation: none; }
   .awd-page .awd-item[data-awd="gold"] .awd-name { animation: none; }
   .awd-item::before,
   .awd-page .awd-name,
-  .awd-shot img,
-  .awd-shot figcaption { transition: none; }
+  .awd-shot img { transition: none; }
   .awd-item:hover .awd-name,
   .awd-shot:hover img { transform: none; }
 }
