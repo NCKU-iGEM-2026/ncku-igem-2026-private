@@ -43,6 +43,7 @@
   var stage, video, canvas, ctx, placeholder;
   var startBtn, shutterBtn, flipBtn, closeBtn, filterBtns;
   var ownBtn, ownInput;
+  var zoomWrap, zoomRange, zoomValue;
   var review, reviewImg, reviewHint, retakeBtn, saveBtn, downloadBtn;
   var stream = null;
   var shotUrl = null;
@@ -135,7 +136,13 @@
       return;
     }
 
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false })
+    /* 1280x960 is the browser default (640x480) at twice the size and the
+       same shape, so the framing should stay as it was, and a 2x zoom is
+       about as sharp as the old 1x. "ideal" asks; it does not insist. */
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    })
       .then(function (s) {
         stream = s;
         video.srcObject = stream;
@@ -144,6 +151,7 @@
         shutterBtn.disabled = false;
         startBtn.textContent = 'Stop Camera';
         video.classList.toggle('is-rear', facing === 'environment');
+        if (zoomWrap) zoomWrap.hidden = false;
         showFlipIfTwoCameras();
         resizeCanvas();
         if (rafId) cancelAnimationFrame(rafId);
@@ -167,6 +175,8 @@
     shutterBtn.disabled = true;
     startBtn.textContent = 'Start Camera';
     if (flipBtn) flipBtn.hidden = true;
+    setZoom(1);
+    if (zoomWrap) zoomWrap.hidden = true;
   }
 
   /* Front and back camera. The button only appears on a touch-first device
@@ -191,6 +201,7 @@
     stream.getTracks().forEach(function (t) { t.stop(); });
     stream = null;
     facing = facing === 'user' ? 'environment' : 'user';
+    setZoom(1);
     startCamera();
   }
 
@@ -200,6 +211,20 @@
     } else {
       startCamera();
     }
+  }
+
+  /* Digital zoom, 1x to 2x: the middle of the camera picture, scaled up. The
+     preview (through --webcam-zoom in the CSS) and capturePhoto use the same
+     factor, so the photo shows exactly what was on screen. Whoever stands
+     beside you and the caption are drawn on top and keep their size. */
+  var ZOOM_MAX = 2;
+  var zoom = 1;
+
+  function setZoom(value) {
+    zoom = Math.min(ZOOM_MAX, Math.max(1, value || 1));
+    video.style.setProperty('--webcam-zoom', String(zoom));
+    if (zoomRange) zoomRange.value = zoom;
+    if (zoomValue) zoomValue.textContent = zoom.toFixed(1) + '×';
   }
 
   function selectFilter(index) {
@@ -262,7 +287,8 @@
 
     var vw = video.videoWidth || shot.width;
     var vh = video.videoHeight || shot.height;
-    var cover = Math.max(shot.width / vw, shot.height / vh);
+    /* "* zoom" crops the same middle part the preview shows. */
+    var cover = Math.max(shot.width / vw, shot.height / vh) * zoom;
     var drawW = vw * cover;
     var drawH = vh * cover;
 
@@ -350,6 +376,9 @@
     closeBtn = document.querySelector('.webcam-booth-close');
     ownBtn = document.querySelector('.webcam-own');
     ownInput = document.querySelector('.webcam-own-input');
+    zoomWrap = stage.querySelector('.webcam-zoom');
+    zoomRange = stage.querySelector('.webcam-zoom-range');
+    zoomValue = stage.querySelector('.webcam-zoom-value');
     filterBtns = Array.prototype.slice.call(
       document.querySelectorAll('.webcam-filter-btn:not(.webcam-own)')
     );
@@ -381,6 +410,12 @@
         useOwnImage(ownInput.files && ownInput.files[0]);
         /* Cleared so that choosing the same file twice still fires change. */
         ownInput.value = '';
+      });
+    }
+
+    if (zoomRange) {
+      zoomRange.addEventListener('input', function () {
+        setZoom(parseFloat(zoomRange.value));
       });
     }
 
