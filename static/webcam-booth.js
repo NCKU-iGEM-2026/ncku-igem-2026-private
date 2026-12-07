@@ -42,6 +42,8 @@
 
   var stage, video, canvas, ctx, placeholder;
   var startBtn, shutterBtn, flipBtn, closeBtn, filterBtns;
+  var ownBtn, ownInput;
+  var zoomWrap, zoomRange, zoomValue;
   var review, reviewImg, reviewHint, retakeBtn, saveBtn, downloadBtn;
   var stream = null;
   var shotUrl = null;
@@ -49,6 +51,13 @@
   var activeFilter = 0;
   var frameImages = [];
   var rafId = null;
+
+  /* A picture the visitor chose from their own device, standing in for one of
+     us. It is read straight from the file, never uploaded, and the blob URL
+     counts as same-origin, so the canvas stays clean and the shot still
+     saves -- which is not true of an image fetched from another site. */
+  var ownFrame = null;
+  var ownUrl = null;
 
   function loadFrameImages() {
     FILTERS.forEach(function (f, i) {
@@ -72,10 +81,12 @@
   }
 
   function drawFrame(context, index, width, height) {
-    var frame = frameImages[index];
+    var frame = ownFrame || frameImages[index];
     if (!frame || !frame.complete || !frame.naturalWidth) return;
 
-    var rect = getFrameRect(index);
+    /* A chosen picture has no place of its own on the stage, so it takes the
+       default one. Whatever its proportions, the fit below keeps it whole. */
+    var rect = ownFrame ? FRAME_RECT : getFrameRect(index);
     var boxX = rect.x * width;
     var boxY = rect.y * height;
     var boxW = rect.width * width;
@@ -125,7 +136,13 @@
       return;
     }
 
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false })
+    /* 1280x960 is the browser default (640x480) at twice the size and the
+       same shape, so the framing should stay as it was, and a 2x zoom is
+       about as sharp as the old 1x. "ideal" asks; it does not insist. */
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    })
       .then(function (s) {
         stream = s;
         video.srcObject = stream;
@@ -134,6 +151,7 @@
         shutterBtn.disabled = false;
         startBtn.textContent = 'Stop Camera';
         video.classList.toggle('is-rear', facing === 'environment');
+        if (zoomWrap) zoomWrap.hidden = false;
         showFlipIfTwoCameras();
         resizeCanvas();
         if (rafId) cancelAnimationFrame(rafId);
@@ -157,6 +175,8 @@
     shutterBtn.disabled = true;
     startBtn.textContent = 'Start Camera';
     if (flipBtn) flipBtn.hidden = true;
+    setZoom(1);
+    if (zoomWrap) zoomWrap.hidden = true;
   }
 
   /* Front and back camera. The button only appears on a touch-first device
@@ -181,6 +201,7 @@
     stream.getTracks().forEach(function (t) { t.stop(); });
     stream = null;
     facing = facing === 'user' ? 'environment' : 'user';
+    setZoom(1);
     startCamera();
   }
 
@@ -192,11 +213,61 @@
     }
   }
 
+  /* Digital zoom, 1x to 2x: the middle of the camera picture, scaled up. The
+     preview (through --webcam-zoom in the CSS) and capturePhoto use the same
+     factor, so the photo shows exactly what was on screen. Whoever stands
+     beside you and the caption are drawn on top and keep their size. */
+  var ZOOM_MAX = 2;
+  var zoom = 1;
+
+  function setZoom(value) {
+    zoom = Math.min(ZOOM_MAX, Math.max(1, value || 1));
+    video.style.setProperty('--webcam-zoom', String(zoom));
+    if (zoomRange) zoomRange.value = zoom;
+    if (zoomValue) zoomValue.textContent = zoom.toFixed(1) + '×';
+  }
+
   function selectFilter(index) {
+    clearOwnFrame();
     activeFilter = index;
     filterBtns.forEach(function (btn, i) {
       btn.classList.toggle('active', i === index);
     });
+  }
+
+  function clearOwnFrame() {
+    if (ownUrl) {
+      URL.revokeObjectURL(ownUrl);
+      ownUrl = null;
+    }
+    ownFrame = null;
+    if (ownBtn) ownBtn.classList.remove('active');
+  }
+
+  function useOwnImage(file) {
+    if (!file) return;
+    if (file.type.indexOf('image/') !== 0) {
+      alert('Please choose an image file.');
+      return;
+    }
+
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+
+    /* Swap it in only once it has decoded, so a file that turns out not to be
+       readable leaves whoever is on stage where they are. */
+    img.onload = function () {
+      clearOwnFrame();
+      ownUrl = url;
+      ownFrame = img;
+      filterBtns.forEach(function (btn) { btn.classList.remove('active'); });
+      if (ownBtn) ownBtn.classList.add('active');
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      alert('That file could not be read as an image.');
+    };
+    img.src = url;
   }
 
   function flashEffect() {
@@ -216,7 +287,8 @@
 
     var vw = video.videoWidth || shot.width;
     var vh = video.videoHeight || shot.height;
-    var cover = Math.max(shot.width / vw, shot.height / vh);
+    /* "* zoom" crops the same middle part the preview shows. */
+    var cover = Math.max(shot.width / vw, shot.height / vh) * zoom;
     var drawW = vw * cover;
     var drawH = vh * cover;
 
@@ -302,7 +374,14 @@
     shutterBtn = document.querySelector('.webcam-shutter');
     flipBtn = document.querySelector('.webcam-flip');
     closeBtn = document.querySelector('.webcam-booth-close');
-    filterBtns = Array.prototype.slice.call(document.querySelectorAll('.webcam-filter-btn'));
+    ownBtn = document.querySelector('.webcam-own');
+    ownInput = document.querySelector('.webcam-own-input');
+    zoomWrap = stage.querySelector('.webcam-zoom');
+    zoomRange = stage.querySelector('.webcam-zoom-range');
+    zoomValue = stage.querySelector('.webcam-zoom-value');
+    filterBtns = Array.prototype.slice.call(
+      document.querySelectorAll('.webcam-filter-btn:not(.webcam-own)')
+    );
     review = stage.querySelector('.webcam-review');
     reviewImg = review.querySelector('.webcam-review-img');
     reviewHint = review.querySelector('.webcam-review-hint');
@@ -324,6 +403,21 @@
     filterBtns.forEach(function (btn, i) {
       btn.addEventListener('click', function () { selectFilter(i); });
     });
+
+    if (ownBtn && ownInput) {
+      ownBtn.addEventListener('click', function () { ownInput.click(); });
+      ownInput.addEventListener('change', function () {
+        useOwnImage(ownInput.files && ownInput.files[0]);
+        /* Cleared so that choosing the same file twice still fires change. */
+        ownInput.value = '';
+      });
+    }
+
+    if (zoomRange) {
+      zoomRange.addEventListener('input', function () {
+        setZoom(parseFloat(zoomRange.value));
+      });
+    }
 
     if (closeBtn) {
       closeBtn.addEventListener('click', stopCamera);

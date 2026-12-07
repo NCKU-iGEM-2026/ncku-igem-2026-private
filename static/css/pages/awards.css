@@ -165,3 +165,368 @@ body.hw-nexus .hw .crit-qa-list li strong { color: var(--nx-text); }
   .crit-qa-item { transition: none; }
   .crit-qa-item:hover { transform: none; }
 }
+
+/* Criteria page hero (kept from #797). The usual hw-nexus treatment blurs
+   and dims the banner hard, which suits a backdrop but not a photograph meant
+   to be looked at, so this one stays sharp, in a taller box, with the title
+   at the bottom where the tint is dark enough to read on.
+   img-2705 (4:3, at the booth): the top third is ceiling truss, the faces are
+   at 40-56% and the banner at 64-87%. 52% clears most of the truss while
+   leaving the whole face band inside the frame and below the fixed navbar,
+   which covers the top ~105px of the hero. */
+body.hw-nexus.crit-page .page-hero {
+  min-height: clamp(420px, 70vh, 740px);
+  display: flex;
+  align-items: flex-end;
+}
+body.hw-nexus.crit-page .page-hero > .container { width: 100%; }
+body.hw-nexus.crit-page .page-hero .hero-title { margin-top: 0 !important; }
+body.hw-nexus.crit-page .page-hero .hero-sub { margin-bottom: 0 !important; }
+
+body.hw-nexus.crit-page .page-hero-bg {
+  inset: 0;
+  transform: none;
+  filter: saturate(1.05) brightness(1.04);
+  background-position: center 52%;
+}
+
+body.hw-nexus.crit-page .page-hero-tint {
+  background: linear-gradient(to bottom,
+    rgba(14, 36, 46, 0.06) 0%,
+    rgba(14, 36, 46, 0.16) 52%,
+    rgba(14, 36, 46, 0.72) 82%,
+    rgba(14, 36, 46, 0.95) 100%);
+}
+
+@media (max-width: 575.98px) {
+  body.hw-nexus.crit-page .page-hero { min-height: 300px; }
+}
+
+/* Awards page ------------------------------------------------------------
+   A poster rather than a document: the booth photo fills the first screen,
+   a tilted band runs the three awards across it, the awards themselves are
+   set as display type one above another, and the other two photos close
+   the page side by side. The criteria live on their own page; this
+   one only says what was won. */
+
+.awd-page {
+  --awd-ground: #0e242e;
+  --awd-gold: #f2c94c;
+  --awd-lime: #b8f57e;
+  /* iGEM's own colour for the Infectious Diseases village. */
+  --awd-village-infectious: #F1AA36;
+  --awd-gutter: clamp(1.25rem, 6vw, 6rem);
+}
+
+/* ---- hero ---- */
+/* Full-bleed, reaching up under the floating navbar the same 104px .bg-hero
+   does. The photo is covered rather than contained, which is safe for this
+   one because every face sits in one band (roughly 47-79% of the height,
+   13-85% of the width): the height is capped at 92vw so a narrow screen
+   never crops the sides past the people at either end, and the focus point
+   sits low (85%) so a wide screen trims ceiling rather than the banner --
+   which keeps the faces above the title, and the title on the banner. */
+.awd-hero {
+  position: relative;
+  height: min(100svh, 92vw);
+  min-height: 360px;
+  margin-top: -104px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--awd-ground);
+}
+
+.awd-hero-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 85%;
+  /* The source is a soft night-time phone shot at 1477px, already stretched
+     about 2x on a retina screen; no filter can add detail back. A touch of
+     contrast and saturation makes it read crisper. The slow zoom-in it used
+     to have is gone on purpose: scaling it past 1 only stretched it further
+     and re-rasterised it every frame for twelve seconds. */
+  filter: contrast(1.07) saturate(1.1);
+}
+
+/* The bottom fades into the page ground, so the band below picks up from it,
+   with a light wash on the left under the title. */
+.awd-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(14, 36, 46, 0) 62%, var(--awd-ground) 100%),
+    linear-gradient(90deg, rgba(14, 36, 46, 0.55) 0%, rgba(14, 36, 46, 0) 45%);
+}
+
+.awd-hero-copy {
+  position: absolute;
+  left: var(--awd-gutter);
+  right: var(--awd-gutter);
+  bottom: 8%;
+}
+
+.awd-kicker {
+  margin: 0 0 0.7rem;
+  font-family: "Changa", sans-serif;
+  font-weight: 600;
+  font-size: var(--fs-kicker);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--awd-lime);
+}
+
+.awd-page .awd-hero-title {
+  margin: 0;
+  font-family: "Changa", sans-serif;
+  font-weight: 800;
+  font-size: clamp(4.2rem, 16vw, 13.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: #fff;
+  text-shadow: 0 8px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* ---- out of the container ----
+   page_content sits in Bootstrap's .container; everything here runs the
+   full window width instead. clip, not hidden, so the tilted band cannot
+   push a horizontal scrollbar onto the page. */
+.awd {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow-x: clip;
+}
+
+/* ---- the band ---- */
+.awd-band {
+  position: relative;
+  z-index: 2;
+  width: 112%;
+  margin: -2.6rem 0 0 -6%;
+  padding: 0.85rem 0;
+  transform: rotate(-3deg);
+  background: var(--awd-lime);
+  color: var(--awd-ground);
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.85);
+}
+
+/* Four identical runs, so sliding the track by exactly half loops cleanly.
+   Spacing is a margin on every item rather than a flex gap, which keeps the
+   two halves the same width to the pixel. */
+.awd-band-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  font-family: "Changa", sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.1rem, 2.4vw, 1.9rem);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  animation: awd-marquee 40s linear infinite;
+}
+
+.awd-band-track > span { margin-right: 1.6rem; }
+.awd-band-star { color: #0d8a70; }
+
+@keyframes awd-marquee { to { transform: translateX(-50%); } }
+
+/* ---- the three awards ---- */
+.awd-list {
+  list-style: none;
+  max-width: 1500px;
+  margin: clamp(5rem, 12vw, 9rem) auto 0;
+  padding: 0 var(--awd-gutter);
+}
+
+.awd-item {
+  --tone: var(--awd-lime);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.6rem);
+  padding: clamp(1.8rem, 4.2vw, 3.2rem) 0;
+  border-top: 1px solid rgba(176, 224, 190, 0.18);
+}
+
+.awd-item:last-child { border-bottom: 1px solid rgba(176, 224, 190, 0.18); }
+
+.awd-item[data-awd="gold"]       { --tone: var(--awd-gold); }
+.awd-item[data-awd="infectious"] { --tone: var(--awd-village-infectious); }
+.awd-item[data-awd="hardware"]   { --tone: var(--awd-lime); }
+
+/* The rule above each award fills with its colour on hover. */
+.awd-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 0;
+  height: 2px;
+  background: var(--tone);
+  transition: width 0.7s var(--ease-out);
+}
+
+.awd-item:hover::before { width: 100%; }
+
+
+.awd-logo {
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 6vw, 5.5rem);
+  aspect-ratio: 1;
+}
+
+/* The official iGEM artwork: the gold medal as an image, the other two as
+   inline SVG. The infectious-diseases mark is a single path drawn in
+   currentColor, so it takes the award's own tone. */
+.awd-logo img,
+.awd-logo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.awd-item[data-awd="infectious"] .awd-logo { color: var(--tone); }
+.awd-item[data-awd="infectious"] .awd-logo-svg { width: 86%; height: 86%; }
+
+.awd-status {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-family: "Changa", sans-serif;
+  font-weight: 600;
+  font-size: var(--fs-kicker);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+.awd-page .awd-name {
+  margin: 0;
+  font-family: "Changa", sans-serif;
+  font-weight: 800;
+  /* Sized so the longest name, "Best Infectious Diseases Project" (about
+     14em in this face), stays on one line in the width its row has. */
+  font-size: clamp(1.6rem, 4.2vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #fff;
+  transition: transform 0.5s var(--ease-out);
+}
+
+@media (min-width: 768px) {
+  .awd-page .awd-name { white-space: nowrap; }
+}
+
+/* Set in its village's own colour, like the gold medal is in gold. */
+.awd-page .awd-item[data-awd="infectious"] .awd-name { color: var(--tone); }
+
+.awd-item:hover .awd-name { transform: translateX(0.5rem); }
+
+/* Gold is set in gold, with a slow light running across it. */
+.awd-page .awd-item[data-awd="gold"] .awd-name {
+  background: linear-gradient(100deg, #fff3c4 0%, #f2c94c 32%, #e2b33f 58%, #fff3c4 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: awd-shine 7s ease-in-out infinite;
+}
+
+@keyframes awd-shine { 50% { background-position: 100% 0; } }
+
+
+/* ---- the collage ---- */
+.awd-collage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  max-width: 1400px;
+  margin: clamp(6rem, 13vw, 11rem) auto clamp(4rem, 8vw, 7rem);
+  padding: 0 var(--awd-gutter);
+}
+
+
+/* Laid like brickwork: two independent columns, the right one starting
+   lower, so no two photos sit level and they read left, right, left down the
+   page. Separate columns rather than one grid because the photos are not all
+   the same shape (one is portrait), and each column stacks at its own even
+   gap however tall its photos are. Which photo goes in which column is
+   chosen so the two end at about the same height. */
+.awd-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+/* A percentage padding resolves against the column's own width, so the
+   stagger keeps its proportion at every screen size. */
+.awd-col + .awd-col { padding-top: 10%; }
+
+.awd-shot {
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 34px 64px -30px rgba(0, 0, 0, 0.9);
+}
+
+.awd-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.9s var(--ease-out);
+}
+
+.awd-shot:hover img { transform: scale(1.04); }
+
+
+/* ---- the video ---- */
+/* No top margin: the collage above already leaves the gap. */
+.awd-video {
+  max-width: 1100px;
+  margin: 0 auto clamp(4rem, 8vw, 7rem);
+  padding: 0 var(--awd-gutter);
+}
+
+.awd-video-frame {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 34px 64px -30px rgba(0, 0, 0, 0.9);
+}
+
+.awd-video-frame iframe { border: 0; }
+
+.awd-video-note {
+  margin: 0.85rem 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.awd-video-note a { color: var(--awd-lime); }
+
+
+
+/* ---- narrow ---- */
+@media (max-width: 767.98px) {
+  .awd-collage { grid-template-columns: minmax(0, 1fr); }
+  .awd-col + .awd-col { padding-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awd-band-track { animation: none; }
+  .awd-page .awd-item[data-awd="gold"] .awd-name { animation: none; }
+  .awd-item::before,
+  .awd-page .awd-name,
+  .awd-shot img { transition: none; }
+  .awd-item:hover .awd-name,
+  .awd-shot:hover img { transform: none; }
+}

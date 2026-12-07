@@ -938,7 +938,7 @@ body.team-bio-locked { overflow: hidden; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scaleX(-1);
+  transform: scaleX(-1) scale(var(--webcam-zoom, 1));
   display: none;
 }
 
@@ -1030,6 +1030,13 @@ body.team-bio-locked { overflow: hidden; }
 
 .webcam-filter-btn:hover { transform: scale(1.1); }
 
+/* Stand next to a picture of your own: the same pill, dashed so it reads as
+   the odd one out among the team's names. */
+.webcam-filter-btn.webcam-own {
+  border-style: dashed;
+  border-color: rgba(47, 159, 224, 0.6);
+}
+
 .webcam-filter-btn.active {
   background: rgba(255,255,255,0.8);
   color: #1c3a52;
@@ -1082,7 +1089,48 @@ body.team-bio-locked { overflow: hidden; }
 .webcam-flip:hover { background: rgba(255,255,255,0.75); }
 .webcam-flip { margin-right: auto; }
 .webcam-flip[hidden] { display: none; }
-.webcam-video.is-rear { transform: none; }
+.webcam-video.is-rear { transform: scale(var(--webcam-zoom, 1)); }
+
+/* Digital zoom. The slider sits on the picture, as on a phone camera, so it
+   takes no room in the control bar; the review screen (z-index 2) covers it.
+   It is not part of the photo, which is drawn separately. */
+.webcam-zoom {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(260px, calc(100% - 1.5rem));
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.webcam-zoom[hidden] { display: none; }
+
+.webcam-zoom-range {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  accent-color: #2f9fe0;
+  cursor: pointer;
+}
+
+.webcam-zoom-value {
+  min-width: 2.4em;
+  font-family: "Changa", sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #fff;
+}
 
 .webcam-review {
   position: absolute;
@@ -11487,6 +11535,7 @@ body.team-page .webcam-flip {
 }
 body.team-page .webcam-start:hover,
 body.team-page .webcam-flip:hover { background: var(--nx-line); color: #fff; }
+body.team-page .webcam-zoom-range { accent-color: var(--nx-lime); }
 body.team-page .webcam-review-btn {
   background: var(--nx-raised);
   border-color: var(--nx-line);
